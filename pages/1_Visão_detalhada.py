@@ -14,12 +14,21 @@ with title:
 
 @st.cache_data()
 def get_estadual_popualacional():
+    """
+    Retorna um dataframe com a junção das tabelas de dados da população e total anual por estado.
+    :return:
+    """
     estadual_anual = home.get_estadual_anual()
     populacao_data = home.populacao()
     return pd.merge(estadual_anual, populacao_data, left_on='Sigla', right_on='UF', how='right')
 
+
 @st.cache_data()
 def get_df_bolhas():
+    """
+    Retorna um dataframe com todos os dados necessários para criação do gráfico de bolhas.
+    :return:
+    """
     estadual_com_populacao = get_estadual_popualacional()
     estadual_com_populacao['Total de casos por 100 mil'] = estadual_com_populacao['Total de casos']/(estadual_com_populacao['População estimada 2020']/100000)
     estadual_com_populacao['Total de óbitos por 100 mil'] = estadual_com_populacao['Total de óbitos']/(estadual_com_populacao['População estimada 2020']/100000)
@@ -29,6 +38,10 @@ def get_df_bolhas():
 
 @st.cache_data()
 def get_df_regional_anual():
+    """
+    Retorna um dataframe com o total de casos e óbitos por região.
+    :return:
+    """
     total_por_regiao = home.get_estadual_anual().groupby(['Região']).sum()
     total_por_regiao = total_por_regiao.reset_index()
     return total_por_regiao
@@ -36,6 +49,10 @@ def get_df_regional_anual():
 
 @st.cache_data()
 def get_df_regional_mensal():
+    """
+    Retorna um dataframe com o total mensal por região.
+    :return:
+    """
     total_mensal_por_estado = home.covid()
     total_mensal_por_estado = total_mensal_por_estado.groupby(['Mês', 'Região', 'Sigla'])['Total de casos'].sum().reset_index()
     total_mensal_por_estado['Mês'] = pd.to_datetime(total_mensal_por_estado['Mês'], format='%m-%Y')
@@ -49,7 +66,9 @@ tab1, tab2 = st.tabs(['Gráfico de comparação de escala','Visão geral por est
 with tab1:
     empty1, col2, empty3 = st.columns(3)
     with col2:
+
         # Diagrama de bolhas - total de casos/total de óbitos (por 100mil) + população (size)
+
         st.markdown(' ## Diagrama de bolhas ')
         tableau20_colors = [
             '#1f77b4', '#aec7e8', '#ff7f0e', '#ffbb78', '#2ca02c', '#98df8a',
@@ -82,7 +101,9 @@ with tab1:
         st.altair_chart(base, use_container_width=False)
 
 with tab2:
+
     # Gráfico de pizza - proporção por região
+
     col1, col2= st.columns(2)
     with col1:
         st.markdown(' ### Proporção por região')
@@ -96,7 +117,9 @@ with tab2:
         )
         st.plotly_chart(circle_chart, use_container_width=False)
     with col2:
+
         # Gráfico de linhas - total de casos no Brasil detalhado (2020)
+
         st.markdown(' ### Total de casos - detalhado')
 
         total_mensal = home.get_total_mensal()
@@ -140,6 +163,7 @@ with tab2:
     col3,col4 = st.columns(2)
 
     with col3:
+
         # Gráfico de barras - comparativo de casos totais por estado
 
         df_grafico_estadual = home.get_estadual_anual().reset_index()
@@ -147,7 +171,9 @@ with tab2:
         st.bar_chart(df_grafico_estadual,y = 'Total de casos', x = 'Sigla', y_label = 'Estado',horizontal = True,sort = f'-{'Total de casos'}')
 
     with col4:
+
         # Gráfico de linhas - comparativo de casos mensais por região
+
         st.markdown(' ### Mensal por região')
 
         df_grafico_regional = get_df_regional_mensal()

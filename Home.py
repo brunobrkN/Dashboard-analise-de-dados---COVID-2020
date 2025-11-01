@@ -4,7 +4,7 @@ import os, json
 import altair as alt
 import plotly.express as px
 
-#Limpeza de dados tabela covid
+#Limpeza  e transformação dos dados da tabela covid - com base nos dados de covid disponbilizado nos sites oficiais do governo.
 if not os.path.exists('databases/covid2020_mensal.csv'):
     covid_pt1 = pd.read_csv('databases/covid2020_pt1.csv', sep=';')
     covid_pt2 = pd.read_csv('databases/covid2020_pt2.csv', sep=';')
@@ -23,6 +23,7 @@ if not os.path.exists('databases/covid2020_mensal.csv'):
     covid_formatado.set_index('Mês', inplace=True)
     covid_formatado.to_csv('databases/covid2020_mensal.csv')
 
+#Limpeza e transformação dos dados da tabela de população - IBGE
 if not os.path.exists('databases/populacao_uf.csv'):
     populacao_df = pd.read_excel('databases/populacao.xlsx')
     populacao_df.rename(columns={'Unnamed: 1': 'Estado', 'Unnamed: 2': 'População estimada 2020'}, inplace=True)
@@ -48,6 +49,10 @@ def covid():
 
 @st.cache_data()
 def get_total_mensal():
+    """
+    Retorna um dataframe com dados de covid mensais no Brasil.
+    :return:
+    """
     covid_data = covid()
     total_mensal = covid_data[['Total de casos', 'Total de óbitos']]
     total_mensal = total_mensal.groupby(total_mensal.index).sum()
@@ -60,6 +65,11 @@ def get_total_mensal():
 
 @st.cache_data()
 def get_metricas_totais():
+    """
+    Retorna as métricas totais de casos, óbitos, taxa de letalidade, casos por 100 mil habitantes e
+    óbitos por 100 mil habitantes.
+    :return:
+    """
     covid_data = covid()
     covid_2020 = covid_data.loc['12-2020']
 
@@ -76,6 +86,10 @@ def get_metricas_totais():
 
 @st.cache_data()
 def get_estadual_anual():
+    """
+    Retorna um dataframe com o total anual por estado
+    :return:
+    """
     covid_data = covid()
     return covid_data.groupby(['Sigla']).max()
 
